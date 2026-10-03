@@ -14,6 +14,7 @@ import {
 } from './settings/autoSyncSpecs'
 import { IMPORTER } from '@/utils/importers'
 import { MAX_MACS_LIMIT } from '@/utils/snmpForm'
+import { HomeThemeSettings } from '@/homeTheme/HomeThemeSettings'
 import {
   type AlignmentSettings,
   readAlignmentSettings,
@@ -171,6 +172,7 @@ export function SettingsModal({ open, onClose }: SettingsModalProps) {
         <DialogHeader>
           <DialogTitle className="text-foreground">Settings</DialogTitle>
         </DialogHeader>
+        <HomeThemeSettings />
 
         {/* Three columns by kind: this app, backup + home automation, servers and
             networks. A column's first section drops the divider it would draw on top. */}
