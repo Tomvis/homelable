@@ -185,6 +185,11 @@ class Settings(BaseSettings):
     status_checker_interval: int = 60
     # Master switch: off sends no probes at all. Env-only, so the UI cannot re-enable it.
     status_checker_enabled: bool = True
+    # Tomvis fork (HA-19): read live status from Prometheus instead of probing.
+    # A device with check_method "promql" carries a PromQL expression in
+    # check_target. Unset = such devices read "unknown". Env-only, like
+    # STATUS_CHECKER_ENABLED: not in load_overrides/save_overrides.
+    promql_status_url: str = ""
 
     service_check_enabled: bool = False
     service_check_interval: int = 300
