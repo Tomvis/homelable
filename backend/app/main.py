@@ -41,8 +41,7 @@ from app.db.database import AsyncSessionLocal, init_db
 from app.services.scanner import reconcile_orphan_runs
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+def configure_logging() -> None:
     # Ensure app logs are visible: attach a handler to the root logger if none
     # exists (uvicorn only installs handlers on its own loggers, not the root).
     root_logger = logging.getLogger()
@@ -53,6 +52,15 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     root_logger.setLevel(logging.INFO)
     logging.getLogger("app").setLevel(logging.INFO)
     logging.getLogger("app.services.scanner").setLevel(logging.INFO)
+    # At INFO these log a line per outgoing request and two per scheduled job run,
+    # which buries the app's own lines. Their warnings and errors still show.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("apscheduler").setLevel(logging.WARNING)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    configure_logging()
     await init_db()
     settings.load_overrides()
     # A scan runs on a background thread in this process, so anything still
