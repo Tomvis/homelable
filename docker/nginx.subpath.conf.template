@@ -73,6 +73,12 @@ server {
         proxy_set_header Host $host;
     }
 
+    # Without Cache-Control, browsers cache index.html heuristically and keep loading
+    # the previous build after an upgrade. `/` and the SPA fallback end up here too.
+    location = __BASE__index.html {
+        add_header Cache-Control "no-cache";
+    }
+
     # SPA fallback under the prefix
     location __BASE__ {
         try_files $uri $uri/ __BASE__index.html;
@@ -119,6 +125,11 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
+    }
+
+    location = /index.html {
+        root /usr/share/nginx/html__BASE_NO_SLASH__;
+        add_header Cache-Control "no-cache";
     }
 
     location / {

@@ -331,6 +331,12 @@ server {
         proxy_set_header X-Real-IP \$remote_addr;
     }
 
+    # Without Cache-Control, browsers cache index.html heuristically and keep loading
+    # the previous build after an upgrade. / and the SPA fallback end up here too.
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
     # SPA fallback
     location / {
         try_files \$uri \$uri/ /index.html;
@@ -386,6 +392,12 @@ server {
         proxy_set_header Upgrade \$http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host \$host;
+    }
+
+    # Without Cache-Control, browsers cache index.html heuristically and keep loading
+    # the previous build after an upgrade. / and the SPA fallback end up here too.
+    location = ${BASE_PATH}index.html {
+        add_header Cache-Control "no-cache";
     }
 
     # SPA fallback under the prefix
@@ -455,6 +467,11 @@ server {
         proxy_pass http://127.0.0.1:$BACKEND_PORT;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
+    }
+
+    location = /index.html {
+        root $FRONTEND_DIR/dist;
+        add_header Cache-Control "no-cache";
     }
 
     location / {

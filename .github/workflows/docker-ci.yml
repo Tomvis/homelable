@@ -59,6 +59,14 @@ jobs:
           STATUS=$(curl -so /dev/null -w "%{http_code}" http://localhost:3000/)
           [ "$STATUS" = "200" ] || { echo "Frontend returned $STATUS"; exit 1; }
 
+      # ── Smoke: browsers revalidate index.html, so an upgrade is picked up ─────
+      - name: Smoke — index.html is served with no-cache
+        run: |
+          for path in / /index.html /some/spa/route; do
+            curl -sfD - -o /dev/null "http://localhost:3000$path" | grep -qi '^cache-control: no-cache' \
+              || { echo "$path has no Cache-Control: no-cache" >&2; exit 1; }
+          done
+
       # ── Smoke: nginx proxies the API to the default upstream (backend:8000) ───
       - name: Smoke — frontend proxies /api to the backend
         run: |

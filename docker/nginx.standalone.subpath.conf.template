@@ -13,12 +13,23 @@ server {
         return 301 __BASE__;
     }
 
+    # Without Cache-Control, browsers cache index.html heuristically and keep loading
+    # the previous build after an upgrade. `/` and the SPA fallback end up here too.
+    location = __BASE__index.html {
+        add_header Cache-Control "no-cache";
+    }
+
     # SPA fallback under the prefix — no backend proxy
     location __BASE__ {
         try_files $uri $uri/ __BASE__index.html;
     }
 
     # Same, for a front proxy that strips the prefix before forwarding
+    location = /index.html {
+        root /usr/share/nginx/html__BASE_NO_SLASH__;
+        add_header Cache-Control "no-cache";
+    }
+
     location / {
         root /usr/share/nginx/html__BASE_NO_SLASH__;
         try_files $uri $uri/ /index.html;
