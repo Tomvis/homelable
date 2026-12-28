@@ -447,3 +447,10 @@ def test_every_advertised_tool_dispatches():
 
 def test_tool_names_are_unique():
     assert len({tool.name for tool in DOC_TOOLS}) == len(DOC_TOOLS)
+
+
+@pytest.mark.parametrize("name", ["create_document", "update_document"])
+def test_icon_is_described_as_an_emoji(name):
+    """The tree draws the icon as text, so a client must not send an icon name."""
+    tool = next(t for t in DOC_TOOLS if t.name == name)
+    assert "emoji" in tool.inputSchema["properties"]["icon"]["description"]

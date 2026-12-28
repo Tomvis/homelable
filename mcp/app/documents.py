@@ -22,6 +22,9 @@ from .backend_client import backend, safe_id
 # itself the DocKind union in frontend/src/documentation/types.ts.
 DOC_KINDS = ["device", "node", "design", "page", "folder"]
 
+# The tree draws the icon as text, so a name like "palette" would spill over the title.
+_ICON_DESC = "One emoji shown next to the title in the tree, e.g. 🐳. Not an icon name: it is drawn as text."
+
 # Filters `GET /api/v1/documents` understands. Anything else in the args is a
 # tool argument the backend has no query parameter for, and is dropped.
 _LIST_FILTERS = ("kind", "parent_id", "device_id", "tag")
@@ -148,7 +151,7 @@ DOC_TOOLS = [
             "title": {"type": "string"},
             "kind": {"type": "string", "enum": DOC_KINDS, "default": "page"},
             "body": {"type": "string", "description": "Markdown, optionally opening with a `---` frontmatter block. Wins over template_id."},
-            "icon": {"type": "string"},
+            "icon": {"type": "string", "description": _ICON_DESC},
             "parent_id": {"type": "string", "description": "Library folder this page or folder is filed under."},
             "device_id": {"type": "string", "description": "Inventory device this document describes (kind 'device')."},
             "node_id": {"type": "string", "description": "Canvas node this document describes (kind 'node')."},
@@ -185,7 +188,7 @@ DOC_TOOLS = [
             "id": {"type": "string"},
             "body": {"type": "string", "description": "The full replacement body — not a patch. Read the document first and send it back edited, or the rest of it is dropped. To change a few lines, edit_document is cheaper."},
             "title": {"type": "string", "description": "Renames the document. A `title:` in the body's frontmatter does the same and is the way the UI does it."},
-            "icon": {"type": "string"},
+            "icon": {"type": "string", "description": _ICON_DESC},
             "parent_id": {"type": "string", "description": "Refile a page or folder under another folder."},
             "sort_order": {"type": "integer"},
             "starred": {"type": "boolean"},
